@@ -35,6 +35,13 @@ nvim --headless -u NONE -i NONE -l nvim/tests/sioyek_themes.lua
 nvim --headless -u NONE -i NONE -l nvim/tests/theme_picker_input.lua
 ```
 
+## Search pickers
+
+Telescope pickers (`Space ff`, `Space fw`, buffers, recent files, help, and other
+searches) open in normal mode. Use `j`/`k` to choose a result immediately, `/`
+or `i` to type a query, and Enter to open the selection. Escape returns from
+insert to normal mode; Escape again closes the picker.
+
 ## Typst PDFs in Sioyek
 
 Install the inverse-search compiler once:

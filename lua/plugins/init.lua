@@ -1,5 +1,17 @@
 return {
   {
+    "nvim-telescope/telescope.nvim",
+    opts = {
+      defaults = {
+        initial_mode = "normal",
+        mappings = {
+          n = { ["/"] = { "A", type = "command" } },
+        },
+      },
+    },
+  },
+
+  {
     "folke/which-key.nvim",
     opts = { win = { border = "single" } },
   },
