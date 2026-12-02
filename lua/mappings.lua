@@ -167,7 +167,11 @@ map("n", "<leader>fw", ":Telescope live_grep<CR>", { desc = "Search words", nore
 
 -- Function for LaTeX compile + view
 local function la_compile()
-  vim.cmd("VimtexCompileSS")
+  -- Evaluate in Vimscript so VimTeX's dictionary method retains its self argument.
+  local running = vim.fn.eval("exists('b:vimtex.compiler') && b:vimtex.compiler.is_running()") == 1
+  if not running then
+    vim.cmd("VimtexCompileSS")
+  end
   vim.cmd("VimtexView")
 end
 
