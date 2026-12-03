@@ -431,7 +431,7 @@ map("t", "<C-j>", [[<C-\><C-n>]], { desc = "Exit terminal mode", noremap = true,
 
 map("i", "kk", "^", { desc = "Insert caret" })
 map("i", "jj", "_", { desc = "Insert underscore" })
-map("i", "jk", "{", { desc = "Insert opening brace" })
+map("i", "jk", "{", { remap = true, desc = "Insert opening brace with autopair" })
 map("i", "kj", "}", { desc = "Insert closing brace" })
 map("i", "ii", "*", { desc = "Insert asterisk" })
 map("v", "<leader>y", '"+y', { desc = "Copy to OS clipboard" })
