@@ -199,17 +199,33 @@ function M.sync(buf)
 end
 
 local function changed_label(buf)
-  local first = api.nvim_buf_get_mark(buf, "[")[1]
-  local last = api.nvim_buf_get_mark(buf, "]")[1]
-  if first == 0 or last == 0 then return false end
-  if first > last then first, last = last, first end
-  for _, line in ipairs(api.nvim_buf_get_lines(buf, first - 1, last, false)) do
-    if line:find("\\label", 1, true) then return true end
+  local start = api.nvim_buf_get_mark(buf, "[")
+  local finish = api.nvim_buf_get_mark(buf, "]")
+  if start[1] == 0 or finish[1] == 0 then return false end
+  if start[1] > finish[1] or (start[1] == finish[1] and start[2] > finish[2]) then
+    start, finish = finish, start
   end
-  for _, anchor in ipairs(states[buf] or {}) do
-    local mark = api.nvim_buf_get_extmark_by_id(buf, ns, anchor.id, { details = true })
-    if #mark == 0 or mark[3].invalid or (mark[1] + 1 >= first and mark[1] + 1 <= last) then
-      return true
+
+  -- Inspect only the lines touched by the edit. A change triggers project-wide
+  -- work only when its changed range overlaps a label's contents.
+  for row = start[1], finish[1] do
+    local line = api.nvim_buf_get_lines(buf, row - 1, row, false)[1] or ""
+    local comment = line:find("%%")
+    while comment and comment > 1 and line:sub(comment - 1, comment - 1) == "\\" do
+      comment = line:find("%%", comment + 1)
+    end
+    if comment then line = line:sub(1, comment - 1) end
+
+    local search = 1
+    while true do
+      local first, last = line:find("\\label%s*%b{}", search)
+      if not first then break end
+      local opening = line:find("{", first, true)
+      local content_start, content_end = opening, last - 1
+      local range_start = row == start[1] and start[2] or 0
+      local range_end = row == finish[1] and finish[2] or #line
+      if range_start <= content_end and range_end >= content_start then return true end
+      search = last + 1
     end
   end
   return false
