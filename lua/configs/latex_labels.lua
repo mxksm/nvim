@@ -3,7 +3,7 @@
 local M = {}
 local api = vim.api
 local ns = api.nvim_create_namespace "latex_label_anchors"
-local states, busy = {}, false
+local states, pending, busy = {}, {}, false
 local refs = {}
 local reference_names = "ref autoref pageref eqref nameref cref Cref vref Vref vpageref "
   .. "Vpageref cpageref Cpageref labelcref labelcpageref namecref nameCref lcnamecref"
@@ -198,22 +198,51 @@ function M.sync(buf)
   if not ok then vim.notify("Label rename: " .. tostring(err), vim.log.levels.WARN) end
 end
 
+local function changed_label(buf)
+  local first = api.nvim_buf_get_mark(buf, "[")[1]
+  local last = api.nvim_buf_get_mark(buf, "]")[1]
+  if first == 0 or last == 0 then return false end
+  if first > last then first, last = last, first end
+  for _, line in ipairs(api.nvim_buf_get_lines(buf, first - 1, last, false)) do
+    if line:find("\\label", 1, true) then return true end
+  end
+  for _, anchor in ipairs(states[buf] or {}) do
+    local mark = api.nvim_buf_get_extmark_by_id(buf, ns, anchor.id, { details = true })
+    if #mark == 0 or mark[3].invalid or (mark[1] + 1 >= first and mark[1] + 1 <= last) then
+      return true
+    end
+  end
+  return false
+end
+
 function M.setup()
   local group = api.nvim_create_augroup("LatexLabelReferences", { clear = true })
   api.nvim_create_autocmd("FileType", {
     group = group, pattern = "tex",
     callback = function(args) if not states[args.buf] then snapshot(args.buf) end end,
   })
+  api.nvim_create_autocmd("TextChangedI", {
+    group = group, callback = function(args)
+      if changed_label(args.buf) then pending[args.buf] = true end
+    end,
+  })
   api.nvim_create_autocmd({ "InsertLeave", "BufWritePre" }, {
-    group = group, callback = function(args) M.sync(args.buf) end,
+    group = group, callback = function(args)
+      if pending[args.buf] then
+        pending[args.buf] = nil
+        M.sync(args.buf)
+      end
+    end,
   })
   api.nvim_create_autocmd("TextChanged", {
     group = group, callback = function(args)
-      if vim.fn.mode():sub(1, 1) == "n" then M.sync(args.buf) end
+      if vim.fn.mode():sub(1, 1) == "n" and changed_label(args.buf) then M.sync(args.buf) end
     end,
   })
   api.nvim_create_autocmd("BufWipeout", {
-    group = group, callback = function(args) states[args.buf] = nil end,
+    group = group, callback = function(args)
+      states[args.buf], pending[args.buf] = nil, nil
+    end,
   })
   for _, buf in ipairs(api.nvim_list_bufs()) do
     if api.nvim_buf_is_loaded(buf) and vim.bo[buf].filetype == "tex" and not states[buf] then snapshot(buf) end
