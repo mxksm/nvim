@@ -183,8 +183,9 @@ local function sync(buf)
   -- Rebuild only this buffer's anchors: another file may have a pending label edit.
   snapshot(buf)
   if total > 0 then
-    vim.notify(string.format("Label %s → %s: updated %d reference%s (:wall to save all)",
-      change.old, change.new, total, total == 1 and "" or "s"))
+    local message = string.format("Updated %d label reference%s", total, total == 1 and "" or "s")
+    -- Keep the confirmation within one command line, even in a narrow split terminal.
+    api.nvim_echo({ { message:sub(1, vim.v.echospace) } }, true, {})
   end
 end
 
