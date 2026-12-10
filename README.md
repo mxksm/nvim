@@ -60,30 +60,3 @@ open; after restarting it, save once to refresh the connection.
 The accompanying Sioyek config and application build are required. The helper
 runs Tinymist briefly for each lookup; it does not open a browser or leave a
 preview service running. Ordinary `typst compile` outputs are not registered.
-
-## Automatic LaTeX label renaming
-
-Edit an existing `\label{...}` normally, for example with `ci{`, and leave
-insert mode. Its references update automatically in the current buffer and
-the `.tex` files belonging to the VimTeX project, including files that were
-not already open. Normal-mode label edits also update references.
-
-This handles literal keys in `\ref`, `\autoref`, `\eqref`, `\pageref`,
-`\nameref`, common cleveref/varioref commands (including lists and ranges),
-and `\hyperref[key]{text}`. Comments, `\verb` examples, and standard verbatim,
-Verbatim, lstlisting, minted, and comment environments are skipped. Custom
-reference macros and macro-generated keys are not expanded.
-
-Reference changes stay unsaved in their buffers; use `:wall` (`:wa`) to save
-all affected files. Undo restores the label and its local references together
-and propagates the label change to references in included files. New or deleted
-labels do not rename references. Empty labels remain pending until filled in;
-duplicate names and read-only reference buffers stop propagation with a warning.
-Edit one label at a time.
-
-The implementation is in `lua/configs/latex_labels.lua` and uses existing
-VimTeX project discovery; no language server is required. Verify it with:
-
-```sh
-nvim --headless -u NONE -i NONE -l nvim/tests/latex_labels.lua
-```
