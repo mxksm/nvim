@@ -38,6 +38,15 @@ opt.spell = true
 opt.clipboard = ""
 g.copilot_no_tab_map = true
 g.vimtex_view_method = "sioyek"
+if vim.fn.has("macunix") == 1 then
+  -- Launch the app bundle so macOS registers the viewer window with yabai.
+  local executable = vim.fn.resolve(vim.fn.exepath("sioyek"))
+  local bundle = executable:match("^(.*%.app)/Contents/MacOS/[^/]+$") or "sioyek"
+  g.vimtex_view_sioyek_exe = "/usr/bin/open"
+  -- open only delivers --args to a new process. Sioyek forwards subsequent
+  -- searches to its existing window through its single-instance connection.
+  g.vimtex_view_sioyek_options = "-n -a " .. vim.fn.shellescape(bundle) .. " --args"
+end
 g.vimtex_quickfix_mode = 0
 g.quickfix_open = false
 g.copilot_enabled = false
