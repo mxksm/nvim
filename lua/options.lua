@@ -40,14 +40,11 @@ g.copilot_no_tab_map = true
 g.vimtex_view_method = "sioyek_keep_position"
 g.vimtex_context_pdf_viewer = "sioyek"
 if vim.fn.has("macunix") == 1 then
-  -- Launch the app bundle so macOS registers the viewer window with yabai.
-  local executable = vim.fn.resolve(vim.fn.exepath("sioyek"))
-  local bundle = executable:match("^(.*%.app)/Contents/MacOS/[^/]+$") or "sioyek"
-  g.vimtex_view_sioyek_exe = "/usr/bin/open"
-  g.sioyek_launch_args = { "-n", "-a", bundle, "--args" }
-  -- open only delivers --args to a new process. Sioyek forwards subsequent
-  -- searches to its existing window through its single-instance connection.
-  g.vimtex_view_sioyek_options = "-n -a " .. vim.fn.shellescape(bundle) .. " --args"
+  -- Use the same launcher for automatic compilation and explicit :VimtexView.
+  local launcher = vim.fn.stdpath("config") .. "/scripts/sioyek-view.sh"
+  g.vimtex_view_sioyek_exe = "/bin/sh"
+  g.sioyek_launch_args = { launcher }
+  g.vimtex_view_sioyek_options = vim.fn.shellescape(launcher)
 end
 g.vimtex_quickfix_mode = 0
 g.quickfix_open = false
