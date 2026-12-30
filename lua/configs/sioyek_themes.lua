@@ -126,12 +126,23 @@ function M.selected()
   return "Catppuccin Latte"
 end
 
+function M.save_state(path, value)
+  vim.fn.mkdir(vim.fn.stdpath("state"), "p")
+  -- Every open editor receives the same shortcut. Each must rename its own file.
+  local tmp = path .. "." .. vim.fn.getpid() .. ".tmp"
+  local ok, err = pcall(function()
+    assert(vim.fn.writefile({ value }, tmp) == 0, "Failed to write " .. tmp)
+    assert(vim.uv.fs_rename(tmp, path))
+  end)
+  if not ok then
+    vim.uv.fs_unlink(tmp)
+    error(err, 0)
+  end
+end
+
 function M.save(name)
   assert(vim.tbl_contains(M.names(), name), "Unknown Sioyek theme")
-  vim.fn.mkdir(vim.fn.stdpath("state"), "p")
-  local path = state_path()
-  vim.fn.writefile({ name }, path .. ".tmp")
-  assert(vim.uv.fs_rename(path .. ".tmp", path))
+  M.save_state(state_path(), name)
 end
 
 function M.picker_mappings(buf)

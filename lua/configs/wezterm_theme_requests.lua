@@ -29,9 +29,9 @@ function M.setup(on_applied)
     if not name then return end
     local applied, err = pcall(function()
       require("nvchad.themes.utils").reload_theme(name)
-      require("configs.sioyek_themes").save(name)
-      vim.fn.mkdir(vim.fn.stdpath("state"), "p")
-      vim.fn.writefile({ request.id }, receipt)
+      local themes = require "configs.sioyek_themes"
+      themes.save(name)
+      themes.save_state(receipt, request.id)
     end)
     if not applied then
       vim.notify("Unable to apply WezTerm theme: " .. tostring(err), vim.log.levels.ERROR)
